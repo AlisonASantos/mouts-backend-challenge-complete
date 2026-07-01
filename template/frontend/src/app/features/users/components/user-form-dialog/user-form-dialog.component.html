@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>Novo Usuario</h2>
+
+<mat-dialog-content>
+  <form class="user-form">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nome de usuario</mat-label>
+      <input matInput [(ngModel)]="username" name="username" required>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>E-mail</mat-label>
+      <input matInput type="email" [(ngModel)]="email" name="email" required>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Senha</mat-label>
+      <input matInput type="password" [(ngModel)]="password" name="password" required>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Telefone</mat-label>
+      <input matInput [(ngModel)]="phone" name="phone" required placeholder="+55 11 99999-9999">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Perfil</mat-label>
+      <mat-select [(ngModel)]="role" name="role">
+        <mat-option [value]="1">Cliente</mat-option>
+        <mat-option [value]="2">Gerente</mat-option>
+        <mat-option [value]="3">Admin</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Status</mat-label>
+      <mat-select [(ngModel)]="status" name="status">
+        <mat-option [value]="1">Ativo</mat-option>
+        <mat-option [value]="2">Inativo</mat-option>
+        <mat-option [value]="3">Suspenso</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Cancelar</button>
+  <button mat-raised-button color="primary" (click)="onSave()" [disabled]="saving">
+    @if (saving) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      Salvar
+    }
+  </button>
+</mat-dialog-actions>

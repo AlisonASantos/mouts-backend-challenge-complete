@@ -1,0 +1,57 @@
+<div class="dashboard">
+  <h1>Dashboard</h1>
+  <p class="welcome">Bem-vindo, {{ userName }}!</p>
+
+  <div class="stats-grid">
+    <mat-card class="stat-card" routerLink="/sales">
+      <mat-card-content>
+        <div class="stat-icon sales">
+          <mat-icon>point_of_sale</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ salesCount }}</h3>
+          <p>Vendas</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card" routerLink="/products">
+      <mat-card-content>
+        <div class="stat-icon products">
+          <mat-icon>inventory_2</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ productsCount }}</h3>
+          <p>Produtos</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon revenue">
+          <mat-icon>attach_money</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>R$ {{ totalRevenue | number:'1.2-2' }}</h3>
+          <p>Receita Total</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="quick-actions">
+    <h2>Acoes Rapidas</h2>
+    <div class="actions-row">
+      <button mat-raised-button color="primary" routerLink="/sales/new">
+        <mat-icon>add</mat-icon> Nova Venda
+      </button>
+      <button mat-raised-button color="accent" routerLink="/users">
+        <mat-icon>people</mat-icon> Usuarios
+      </button>
+      <button mat-raised-button routerLink="/products">
+        <mat-icon>inventory_2</mat-icon> Produtos
+      </button>
+    </div>
+  </div>
+</div>

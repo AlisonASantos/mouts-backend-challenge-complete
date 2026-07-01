@@ -1,0 +1,39 @@
+<h2 mat-dialog-title>Selecionar Produto</h2>
+
+<mat-dialog-content>
+  @if (loading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else {
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Buscar produto</mat-label>
+      <input matInput [(ngModel)]="searchTerm" (ngModelChange)="filterProducts()" placeholder="Nome ou categoria...">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    @if (filteredProducts.length === 0) {
+      <div class="empty-state">
+        <mat-icon>inventory_2</mat-icon>
+        <p>Nenhum produto encontrado</p>
+      </div>
+    } @else {
+      <div class="products-grid">
+        @for (product of filteredProducts; track product.id) {
+          <div class="product-card" (click)="selectProduct(product)">
+            <div class="product-info">
+              <strong>{{ product.title }}</strong>
+              <small>{{ product.category }}</small>
+              <span class="price">R$ {{ product.price | number:'1.2-2' }}</span>
+            </div>
+            <mat-icon class="select-icon">add_circle</mat-icon>
+          </div>
+        }
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Fechar</button>
+</mat-dialog-actions>

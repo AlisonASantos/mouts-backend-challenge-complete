@@ -1,0 +1,47 @@
+.sale-detail-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+
+  h1 {
+    margin-bottom: 8px;
+  }
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.info-card {
+  margin-bottom: 16px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+
+  &.total {
+    font-size: 18px;
+    margin-top: 8px;
+  }
+}
+
+.items-card {
+  padding: 16px;
+
+  h3 {
+    margin-bottom: 16px;
+  }
+}
+
+.full-width {
+  width: 100%;
+}

@@ -1,0 +1,54 @@
+﻿using Ambev.DeveloperEvaluation.Application.Commands.Carts;
+using Ambev.DeveloperEvaluation.Application.Results.Carts;
+using Ambev.DeveloperEvaluation.WebApi.Features.Carts.ListCarts;
+using AutoMapper;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace Ambev.DeveloperEvaluation.Unit.Adapters.Drivers.WebApi.Features.Carts.ListCarts
+{
+    public class ListCartsProfileTests
+    {
+        private readonly IMapper _mapper;
+
+        public ListCartsProfileTests()
+        {
+            var config = new MapperConfiguration(cfg => cfg.AddProfile<ListCartsProfile>());
+            _mapper = config.CreateMapper();
+        }
+
+        [Fact]
+        public void Should_Map_ListCartsRequest_To_ListCartsCommand()
+        {
+            var request = new ListCartsRequest { Id = Guid.NewGuid() };
+
+            var command = _mapper.Map<ListCartsCommand>(request);
+
+            Assert.NotNull(command);
+        }
+
+        [Fact]
+        public void Should_Map_ListCartsResult_To_ListCartsResponse()
+        {
+            var result = new ListCartsResult
+            {
+                Id = Guid.NewGuid(),
+                Title = "Cart Example",
+                Description = "Cart description",
+                Price = 99.9m
+            };
+
+            var response = _mapper.Map<ListCartsResponse>(result);
+
+            Assert.NotNull(response);
+            Assert.Equal(result.Id, response.Id);
+            Assert.Equal(result.Title, response.Title);
+            Assert.Equal(result.Description, response.Description);
+            Assert.Equal(result.Price, response.Price);
+        }
+    }
+}

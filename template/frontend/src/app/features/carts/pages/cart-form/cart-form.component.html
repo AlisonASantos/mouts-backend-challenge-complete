@@ -1,0 +1,56 @@
+<div class="cart-form-page">
+  <div class="page-header">
+    <h1>{{ isEdit ? 'Editar Carrinho' : 'Novo Carrinho' }}</h1>
+  </div>
+
+  @if (loading) {
+    <app-loading-spinner />
+  } @else {
+    <mat-card>
+      <mat-card-content>
+        <form (ngSubmit)="onSubmit()" class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>ID da Empresa</mat-label>
+            <input matInput [(ngModel)]="companyId" name="companyId" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>ID da Filial</mat-label>
+            <input matInput [(ngModel)]="branchId" name="branchId" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>ID do Produto</mat-label>
+            <input matInput [(ngModel)]="productId" name="productId" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Quantidade</mat-label>
+            <input matInput type="number" [(ngModel)]="quantityOfProducts"
+                   name="quantityOfProducts" required min="1" max="20">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Status</mat-label>
+            <mat-select [(ngModel)]="status" name="status">
+              <mat-option [value]="1">Criado</mat-option>
+              <mat-option [value]="2">Confirmado</mat-option>
+              <mat-option [value]="3">Cancelado</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <div class="form-actions full-span">
+            <button mat-button type="button" (click)="goBack()">Cancelar</button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="saving">
+              @if (saving) {
+                <mat-spinner diameter="20"></mat-spinner>
+              } @else {
+                {{ isEdit ? 'Atualizar' : 'Criar Carrinho' }}
+              }
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

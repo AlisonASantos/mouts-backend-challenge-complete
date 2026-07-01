@@ -1,0 +1,28 @@
+<mat-toolbar color="primary" class="navbar">
+  <button mat-icon-button (click)="onToggleSidenav()">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <span class="brand">
+    <mat-icon>store</mat-icon>
+    <span>DeveloperStore</span>
+  </span>
+
+  <span class="spacer"></span>
+
+  <button mat-icon-button [matMenuTriggerFor]="userMenu">
+    <mat-icon>account_circle</mat-icon>
+  </button>
+
+  <mat-menu #userMenu="matMenu">
+    <div class="user-info">
+      <strong>{{ currentUser()?.name || currentUser()?.email }}</strong>
+      <small>{{ currentUser()?.role }}</small>
+    </div>
+    <mat-divider></mat-divider>
+    <button mat-menu-item (click)="onLogout()">
+      <mat-icon>exit_to_app</mat-icon>
+      <span>Sair</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>

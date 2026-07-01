@@ -1,0 +1,112 @@
+<div class="sale-form-page">
+  <div class="page-header">
+    <h1>{{ isEdit ? 'Editar Venda' : 'Nova Venda' }}</h1>
+  </div>
+
+  @if (loading) {
+    <app-loading-spinner />
+  } @else {
+    <mat-card>
+      <mat-card-content>
+        <form (ngSubmit)="onSubmit()" class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Numero da Venda</mat-label>
+            <input matInput [(ngModel)]="saleNumber" name="saleNumber" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Data da Venda</mat-label>
+            <input matInput [matDatepicker]="picker" [(ngModel)]="saleDate" name="saleDate" required>
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Cliente</mat-label>
+            @if (customers.length > 0) {
+              <mat-select [(ngModel)]="customerId" name="customerId" required (selectionChange)="onCustomerChange($event.value)">
+                @for (customer of customers; track customer.id) {
+                  <mat-option [value]="customer.id">{{ customer.username }} ({{ customer.email }})</mat-option>
+                }
+              </mat-select>
+            } @else {
+              <input matInput [(ngModel)]="customerName" name="customerName" placeholder="Nome do cliente" required>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Filial</mat-label>
+            <mat-select [(ngModel)]="branchId" name="branchId" required (selectionChange)="onBranchChange($event.value)">
+              @for (branch of branches; track branch.id) {
+                <mat-option [value]="branch.id">{{ branch.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Items Section -->
+          <div class="items-section full-span">
+            <mat-divider></mat-divider>
+            <div class="items-header">
+              <h3>Itens da Venda</h3>
+              <button mat-raised-button color="primary" type="button" (click)="openProductDialog()">
+                <mat-icon>add_shopping_cart</mat-icon> Adicionar Produto
+              </button>
+            </div>
+
+            @if (items.length === 0) {
+              <div class="empty-items">
+                <mat-icon>shopping_cart</mat-icon>
+                <p>Nenhum produto adicionado</p>
+                <small>Clique em "Adicionar Produto" para selecionar produtos do catalogo</small>
+              </div>
+            } @else {
+              @for (item of items; track $index) {
+                <div class="item-row">
+                  <div class="item-product-info">
+                    <strong>{{ item.productName }}</strong>
+                    <small>R$ {{ item.unitPrice | number:'1.2-2' }} / un.</small>
+                  </div>
+
+                  <mat-form-field appearance="outline" class="item-field-sm">
+                    <mat-label>Qtd</mat-label>
+                    <input matInput type="number" [(ngModel)]="item.quantity"
+                           [name]="'qty_' + $index" required min="1" max="20">
+                  </mat-form-field>
+
+                  <div class="item-summary">
+                    @if (getDiscount(item.quantity) > 0) {
+                      <small class="discount-badge">-{{ getDiscount(item.quantity) }}%</small>
+                    }
+                    <strong>R$ {{ getItemTotal(item) | number:'1.2-2' }}</strong>
+                  </div>
+
+                  <button mat-icon-button color="warn" type="button"
+                          (click)="removeItem($index)" matTooltip="Remover item">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              }
+
+              <div class="total-row">
+                <strong>Total: R$ {{ getTotal() | number:'1.2-2' }}</strong>
+              </div>
+            }
+          </div>
+
+          <!-- Actions -->
+          <div class="form-actions full-span">
+            <button mat-button type="button" (click)="goBack()">Cancelar</button>
+            <button mat-raised-button color="primary" type="submit"
+                    [disabled]="saving || items.length === 0">
+              @if (saving) {
+                <mat-spinner diameter="20"></mat-spinner>
+              } @else {
+                {{ isEdit ? 'Atualizar' : 'Criar Venda' }}
+              }
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>
