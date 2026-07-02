@@ -32,6 +32,7 @@ namespace Ambev.DeveloperEvaluation.Application.UseCases.Users.AuthenticateUser
                 return new AuthenticateUserResult
                 {
                     Token = _jwtTokenGenerator.GenerateToken(await _userRepository.GetByEmailAsync(request.Email, cancellationToken)),
+                    Id = user.Id,
                     Email = user.Email,
                     Name = user.Username,
                     Role = user.Role.ToString()

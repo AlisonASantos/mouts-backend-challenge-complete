@@ -47,13 +47,12 @@ public class UsersController : BaseController
         });
     }
 
-    [Authorize]
-    [HttpPut]
-    [ProducesResponseType(typeof(ApiResponseWithData<UpdateUserResponse>), StatusCodes.Status201Created)]
+    [Authorize(Roles = "Admin,Manager")]
+    [HttpPut("{id}")]
+    [ProducesResponseType(typeof(ApiResponseWithData<UpdateUserResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdateUser([FromRoute]Guid id, [FromBody]UpdateUserRequest request, CancellationToken cancellationToken)
     {
-        var idUser = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
         var validator = new UpdateUserRequestValidator();
         var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
@@ -61,9 +60,10 @@ public class UsersController : BaseController
             return BadRequest(validationResult.Errors);
 
         var command = _mapper.Map<UpdateUserCommand>(request);
+        command.Id = id;
         var response = await _mediator.Send(command, cancellationToken);
 
-        return Created(string.Empty, new ApiResponseWithData<UpdateUserResponse>
+        return Ok(new ApiResponseWithData<UpdateUserResponse>
         {
             Success = true,
             Message = "User updated successfully",
@@ -71,7 +71,7 @@ public class UsersController : BaseController
         });       
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Manager")]
     [HttpGet]
     [ProducesResponseType(typeof(ApiResponseWithData<List<ListUsersResponse>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]

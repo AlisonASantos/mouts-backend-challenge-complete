@@ -9,6 +9,7 @@ public class CreateSaleCommand : IRequest<CreateSaleResult>
     public DateTime SaleDate { get; set; }
     public Guid CustomerId { get; set; }
     public string CustomerName { get; set; } = string.Empty;
+    public Guid CompanyId { get; set; }
     public Guid BranchId { get; set; }
     public string BranchName { get; set; } = string.Empty;
     public List<CreateSaleItemCommand> Items { get; set; } = new();

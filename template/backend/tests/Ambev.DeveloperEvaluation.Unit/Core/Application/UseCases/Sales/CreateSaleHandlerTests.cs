@@ -6,6 +6,7 @@ using Ambev.DeveloperEvaluation.Domain.Repositories;
 using AutoMapper;
 using Microsoft.Extensions.Logging;
 using Moq;
+using StackExchange.Redis;
 using Xunit;
 
 namespace Ambev.DeveloperEvaluation.Unit.Core.Application.UseCases.Sales
@@ -13,18 +14,26 @@ namespace Ambev.DeveloperEvaluation.Unit.Core.Application.UseCases.Sales
     public class CreateSaleHandlerTests
     {
         private readonly Mock<ISaleRepository> _saleRepositoryMock = new();
+        private readonly Mock<ICartRepository> _cartRepositoryMock = new();
         private readonly Mock<IMapper> _mapperMock = new();
         private readonly Mock<ILogger<CreateSaleHandler>> _loggerMock = new();
+        private readonly Mock<IDatabase> _redisMock = new();
+
+        private CreateSaleHandler CreateHandler() =>
+            new(_saleRepositoryMock.Object, _cartRepositoryMock.Object,
+                _mapperMock.Object, _loggerMock.Object, _redisMock.Object);
 
         [Fact]
         public async Task Handle_Should_CreateSale_When_Valid()
         {
+            var companyId = Guid.NewGuid();
             var command = new CreateSaleCommand
             {
                 SaleNumber = "SALE-001",
                 SaleDate = DateTime.UtcNow,
                 CustomerId = Guid.NewGuid(),
                 CustomerName = "Customer Test",
+                CompanyId = companyId,
                 BranchId = Guid.NewGuid(),
                 BranchName = "Branch Test",
                 Items = new List<CreateSaleItemCommand>
@@ -45,23 +54,28 @@ namespace Ambev.DeveloperEvaluation.Unit.Core.Application.UseCases.Sales
                 SaleNumber = command.SaleNumber,
                 Items = new List<SaleItem>
                 {
-                    new SaleItem { Quantity = 5, UnitPrice = 100m, ProductName = "Product 1" }
+                    new SaleItem { Quantity = 5, UnitPrice = 100m, ProductName = "Product 1", ProductId = command.Items[0].ProductId }
                 }
             };
 
             _mapperMock.Setup(m => m.Map<Sale>(command)).Returns(sale);
             _saleRepositoryMock.Setup(r => r.CreateAsync(It.IsAny<Sale>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(sale);
+            _saleRepositoryMock.Setup(r => r.GetNextSaleNumberAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(1);
+            _cartRepositoryMock.Setup(r => r.CreateAsync(It.IsAny<Cart>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Cart c, CancellationToken _) => c);
             _mapperMock.Setup(m => m.Map<CreateSaleResult>(It.IsAny<Sale>()))
                 .Returns(new CreateSaleResult { Id = sale.Id, SaleNumber = sale.SaleNumber });
 
-            var handler = new CreateSaleHandler(_saleRepositoryMock.Object, _mapperMock.Object, _loggerMock.Object);
+            var handler = CreateHandler();
 
             var result = await handler.Handle(command, CancellationToken.None);
 
             Assert.NotNull(result);
             Assert.Equal(sale.Id, result.Id);
             _saleRepositoryMock.Verify(r => r.CreateAsync(It.IsAny<Sale>(), It.IsAny<CancellationToken>()), Times.Once);
+            _cartRepositoryMock.Verify(r => r.CreateAsync(It.IsAny<Cart>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -72,12 +86,13 @@ namespace Ambev.DeveloperEvaluation.Unit.Core.Application.UseCases.Sales
                 SaleNumber = "",
                 CustomerId = Guid.Empty,
                 CustomerName = "",
+                CompanyId = Guid.Empty,
                 BranchId = Guid.Empty,
                 BranchName = "",
                 Items = new List<CreateSaleItemCommand>()
             };
 
-            var handler = new CreateSaleHandler(_saleRepositoryMock.Object, _mapperMock.Object, _loggerMock.Object);
+            var handler = CreateHandler();
 
             await Assert.ThrowsAsync<FluentValidation.ValidationException>(() =>
                 handler.Handle(command, CancellationToken.None));
@@ -92,6 +107,7 @@ namespace Ambev.DeveloperEvaluation.Unit.Core.Application.UseCases.Sales
                 SaleDate = DateTime.UtcNow,
                 CustomerId = Guid.NewGuid(),
                 CustomerName = "Customer",
+                CompanyId = Guid.NewGuid(),
                 BranchId = Guid.NewGuid(),
                 BranchName = "Branch",
                 Items = new List<CreateSaleItemCommand>
@@ -112,17 +128,21 @@ namespace Ambev.DeveloperEvaluation.Unit.Core.Application.UseCases.Sales
                 SaleNumber = command.SaleNumber,
                 Items = new List<SaleItem>
                 {
-                    new SaleItem { Quantity = 10, UnitPrice = 50m, ProductName = "Product" }
+                    new SaleItem { Quantity = 10, UnitPrice = 50m, ProductName = "Product", ProductId = command.Items[0].ProductId }
                 }
             };
 
             _mapperMock.Setup(m => m.Map<Sale>(command)).Returns(sale);
             _saleRepositoryMock.Setup(r => r.CreateAsync(It.IsAny<Sale>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(sale);
+            _saleRepositoryMock.Setup(r => r.GetNextSaleNumberAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(2);
+            _cartRepositoryMock.Setup(r => r.CreateAsync(It.IsAny<Cart>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Cart c, CancellationToken _) => c);
             _mapperMock.Setup(m => m.Map<CreateSaleResult>(It.IsAny<Sale>()))
                 .Returns(new CreateSaleResult { Id = sale.Id, TotalAmount = 400m });
 
-            var handler = new CreateSaleHandler(_saleRepositoryMock.Object, _mapperMock.Object, _loggerMock.Object);
+            var handler = CreateHandler();
 
             var result = await handler.Handle(command, CancellationToken.None);
 

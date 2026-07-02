@@ -11,6 +11,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NSubstitute;
+using StackExchange.Redis;
 
 namespace Ambev.DeveloperEvaluation.Integration;
 
@@ -34,6 +36,7 @@ public abstract class IntegrationTestBase : IDisposable
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<ISaleRepository, SaleRepository>();
         services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
+        services.AddSingleton(Substitute.For<IDatabase>());
 
         services.AddAutoMapper(
             typeof(CreateSaleProfile).Assembly,

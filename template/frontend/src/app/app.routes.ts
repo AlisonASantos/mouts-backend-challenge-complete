@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { adminGuard, adminManagerGuard } from './core/guards/admin.guard';
+import { customerGuard } from './core/guards/customer.guard';
 
 export const routes: Routes = [
   {
@@ -21,10 +23,12 @@ export const routes: Routes = [
       },
       {
         path: 'sales',
+        canActivate: [adminManagerGuard],
         loadChildren: () => import('./features/sales/sales.routes').then(m => m.SALES_ROUTES)
       },
       {
         path: 'carts',
+        canActivate: [customerGuard],
         loadChildren: () => import('./features/carts/carts.routes').then(m => m.CARTS_ROUTES)
       },
       {
@@ -33,7 +37,18 @@ export const routes: Routes = [
       },
       {
         path: 'users',
+        canActivate: [adminGuard],
         loadChildren: () => import('./features/users/users.routes').then(m => m.USERS_ROUTES)
+      },
+      {
+        path: 'companies',
+        canActivate: [adminGuard],
+        loadChildren: () => import('./features/companies/companies.routes').then(m => m.COMPANIES_ROUTES)
+      },
+      {
+        path: 'branches',
+        canActivate: [adminGuard],
+        loadChildren: () => import('./features/branches/branches.routes').then(m => m.BRANCHES_ROUTES)
       },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]

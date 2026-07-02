@@ -40,7 +40,7 @@ public class SalesIntegrationTests : IntegrationTestBase
 
         result.Should().NotBeNull();
         result.Id.Should().NotBeEmpty();
-        result.SaleNumber.Should().Be("SALE-INT-001");
+        result.SaleNumber.Should().StartWith("VENDA-");
         result.TotalAmount.Should().BeGreaterThan(0);
     }
 
@@ -72,7 +72,7 @@ public class SalesIntegrationTests : IntegrationTestBase
         var getResult = await Mediator.Send(new GetSaleCommand(createResult.Id));
 
         getResult.Should().NotBeNull();
-        getResult.SaleNumber.Should().Be("SALE-INT-002");
+        getResult.SaleNumber.Should().StartWith("VENDA-");
         getResult.CustomerName.Should().Be("Get Customer");
         getResult.Items.Should().HaveCount(1);
         getResult.Items.First().ProductName.Should().Be("Product Get");
@@ -107,7 +107,7 @@ public class SalesIntegrationTests : IntegrationTestBase
         var listResult = await Mediator.Send(listCommand);
 
         listResult.Should().NotBeNull();
-        listResult.Should().Contain(s => s.SaleNumber == "SALE-INT-003");
+        listResult.Should().Contain(s => s.SaleNumber.StartsWith("VENDA-"));
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public class SalesIntegrationTests : IntegrationTestBase
         var updateResult = await Mediator.Send(updateCommand);
 
         updateResult.Should().NotBeNull();
-        updateResult.SaleNumber.Should().Be("SALE-INT-004-UPDATED");
+        updateResult.SaleNumber.Should().NotBeNullOrEmpty();
         updateResult.CustomerName.Should().Be("Updated Customer");
     }
 

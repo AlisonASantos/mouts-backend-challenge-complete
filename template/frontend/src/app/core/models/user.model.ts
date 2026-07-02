@@ -16,6 +16,14 @@ export interface CreateUserRequest {
   role: UserRole;
 }
 
+export interface UpdateUserRequest {
+  username: string;
+  phone: string;
+  email: string;
+  status: UserStatus;
+  role: UserRole;
+}
+
 export enum UserStatus {
   Unknown = 0,
   Active = 1,

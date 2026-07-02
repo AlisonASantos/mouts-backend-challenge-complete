@@ -1,12 +1,8 @@
-﻿using Ambev.DeveloperEvaluation.Application.Commands.Carts;
+using Ambev.DeveloperEvaluation.Application.Commands.Carts;
 using Ambev.DeveloperEvaluation.Application.Results.Carts;
+using Ambev.DeveloperEvaluation.Domain.Enums;
 using Ambev.DeveloperEvaluation.WebApi.Features.Carts.ListCarts;
 using AutoMapper;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace Ambev.DeveloperEvaluation.Unit.Adapters.Drivers.WebApi.Features.Carts.ListCarts
@@ -37,18 +33,26 @@ namespace Ambev.DeveloperEvaluation.Unit.Adapters.Drivers.WebApi.Features.Carts.
             var result = new ListCartsResult
             {
                 Id = Guid.NewGuid(),
-                Title = "Cart Example",
-                Description = "Cart description",
-                Price = 99.9m
+                UserId = Guid.NewGuid(),
+                ProductId = Guid.NewGuid(),
+                CompanyId = Guid.NewGuid(),
+                BranchId = Guid.NewGuid(),
+                CartDate = DateTime.UtcNow,
+                TotalAmount = 99.9m,
+                QuantityOfProducts = 5,
+                Discount = 0.10m,
+                DiscountTotalValue = 89.91m,
+                OriginalTotalValue = 99.9m,
+                Status = CartStatus.Created
             };
 
             var response = _mapper.Map<ListCartsResponse>(result);
 
             Assert.NotNull(response);
             Assert.Equal(result.Id, response.Id);
-            Assert.Equal(result.Title, response.Title);
-            Assert.Equal(result.Description, response.Description);
-            Assert.Equal(result.Price, response.Price);
+            Assert.Equal(result.TotalAmount, response.TotalAmount);
+            Assert.Equal(result.QuantityOfProducts, response.QuantityOfProducts);
+            Assert.Equal(result.Status, response.Status);
         }
     }
 }

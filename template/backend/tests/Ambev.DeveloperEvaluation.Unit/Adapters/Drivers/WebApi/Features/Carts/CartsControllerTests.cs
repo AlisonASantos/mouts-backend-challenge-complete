@@ -135,9 +135,9 @@ namespace Ambev.DeveloperEvaluation.Unit.Adapters.Drivers.WebApi.Features.Carts
                 new ListCartsResult
                 {
                     Id = Guid.NewGuid(),
-                    Title = "Cart 1",
-                    Description = "Test cart",
-                    Price = 99.9m
+                    TotalAmount = 99.9m,
+                    QuantityOfProducts = 5,
+                    Status = Domain.Enums.CartStatus.Created
                 }
             };
 
@@ -146,9 +146,9 @@ namespace Ambev.DeveloperEvaluation.Unit.Adapters.Drivers.WebApi.Features.Carts
                 new ListCartsResponse
                 {
                     Id = resultList[0].Id,
-                    Title = resultList[0].Title,
-                    Description = resultList[0].Description,
-                    Price = resultList[0].Price
+                    TotalAmount = resultList[0].TotalAmount,
+                    QuantityOfProducts = resultList[0].QuantityOfProducts,
+                    Status = resultList[0].Status
                 }
             };
 
@@ -163,7 +163,7 @@ namespace Ambev.DeveloperEvaluation.Unit.Adapters.Drivers.WebApi.Features.Carts
 
             Assert.True(apiResponse.Success);
             Assert.Single(apiResponse.DataList);
-            Assert.Equal("Cart 1", apiResponse.DataList.First().Title);
+            Assert.Equal(99.9m, apiResponse.DataList.First().TotalAmount);
         }
 
         [Fact]

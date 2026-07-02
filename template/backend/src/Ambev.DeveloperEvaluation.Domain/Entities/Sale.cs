@@ -4,6 +4,7 @@ namespace Ambev.DeveloperEvaluation.Domain.Entities
 {
     public class Sale : BaseEntity
     {
+        public int SaleSequence { get; set; }
         public string SaleNumber { get; set; } = string.Empty;
         public DateTime SaleDate { get; set; }
         public Guid CustomerId { get; set; }

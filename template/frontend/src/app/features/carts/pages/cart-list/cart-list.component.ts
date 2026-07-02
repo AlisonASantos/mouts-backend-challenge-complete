@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -8,8 +8,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { CartsService } from '../../../../core/services/carts.service';
-import { Cart } from '../../../../core/models/cart.model';
+import { AuthService } from '../../../../core/services/auth.service';
+import { Cart, CartStatus } from '../../../../core/models/cart.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { CartStatusPipe } from '../../../../shared/pipes/status.pipe';
@@ -20,42 +22,75 @@ import { CartStatusPipe } from '../../../../shared/pipes/status.pipe';
   imports: [
     CommonModule, RouterModule, MatCardModule, MatTableModule, MatButtonModule,
     MatIconModule, MatChipsModule, MatSnackBarModule, MatDialogModule,
-    LoadingSpinnerComponent, CartStatusPipe
+    MatTooltipModule, LoadingSpinnerComponent, CartStatusPipe
   ],
   templateUrl: './cart-list.component.html',
   styleUrl: './cart-list.component.scss'
 })
 export class CartListComponent implements OnInit {
   private readonly cartsService = inject(CartsService);
+  private readonly authService = inject(AuthService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   private readonly cdr = inject(ChangeDetectorRef);
+
+  readonly isCustomer = computed(() => this.authService.currentUser()?.role === 'Customer');
 
   carts: Cart[] = [];
   loading = true;
 
   readonly displayedColumns = [
-    'cartDate', 'product', 'quantityOfProducts', 'discount',
-    'totalAmount', 'status', 'actions'
+    'cartDate', 'quantityOfProducts', 'discount',
+    'originalTotalValue', 'totalAmount', 'status', 'actions'
   ];
 
   ngOnInit(): void {
     this.loadCarts();
   }
 
-  confirmDelete(cart: Cart): void {
+  confirmCart(cart: Cart): void {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Excluir Carrinho', message: 'Deseja excluir este carrinho?' }
+      data: { title: 'Confirmar Pedido', message: 'Deseja confirmar este pedido?' }
     });
 
     dialogRef.afterClosed().subscribe(confirmed => {
       if (confirmed) {
-        this.cartsService.delete(cart.id).subscribe({
+        this.cartsService.update(cart.id, {
+          companyId: cart.companyId,
+          branchId: cart.branchId,
+          productId: cart.productId,
+          quantityOfProducts: cart.quantityOfProducts,
+          status: CartStatus.Confirm
+        }).subscribe({
           next: () => {
-            this.snackBar.open('Carrinho excluido', 'Fechar', { duration: 3000 });
+            this.snackBar.open('Pedido confirmado!', 'Fechar', { duration: 3000 });
             this.loadCarts();
           },
-          error: () => this.snackBar.open('Erro ao excluir', 'Fechar', { duration: 3000 })
+          error: () => this.snackBar.open('Erro ao confirmar pedido', 'Fechar', { duration: 3000 })
+        });
+      }
+    });
+  }
+
+  cancelCart(cart: Cart): void {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: { title: 'Cancelar Pedido', message: 'Deseja cancelar este pedido?' }
+    });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (confirmed) {
+        this.cartsService.update(cart.id, {
+          companyId: cart.companyId,
+          branchId: cart.branchId,
+          productId: cart.productId,
+          quantityOfProducts: cart.quantityOfProducts,
+          status: CartStatus.Cancelled
+        }).subscribe({
+          next: () => {
+            this.snackBar.open('Pedido cancelado!', 'Fechar', { duration: 3000 });
+            this.loadCarts();
+          },
+          error: () => this.snackBar.open('Erro ao cancelar pedido', 'Fechar', { duration: 3000 })
         });
       }
     });
@@ -72,7 +107,7 @@ export class CartListComponent implements OnInit {
       error: () => {
         this.loading = false;
         this.cdr.detectChanges();
-        this.snackBar.open('Erro ao carregar carrinhos', 'Fechar', { duration: 3000 });
+        this.snackBar.open('Erro ao carregar pedidos', 'Fechar', { duration: 3000 });
       }
     });
   }

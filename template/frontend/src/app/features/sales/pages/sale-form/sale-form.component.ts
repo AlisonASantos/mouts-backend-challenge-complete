@@ -18,16 +18,16 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { SalesService } from '../../../../core/services/sales.service';
 import { ProductsService } from '../../../../core/services/products.service';
 import { UsersService } from '../../../../core/services/users.service';
+import { BranchesService, Branch } from '../../../../core/services/branches.service';
+import { CompaniesService, Company } from '../../../../core/services/companies.service';
+import { AuthService } from '../../../../core/services/auth.service';
 import { CreateSaleItemRequest } from '../../../../core/models/sale.model';
 import { Product } from '../../../../core/models/product.model';
 import { User } from '../../../../core/models/user.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ProductSelectDialogComponent } from '../../components/product-select-dialog/product-select-dialog.component';
 
-interface BranchOption {
-  id: string;
-  name: string;
-}
+
 
 @Component({
   selector: 'app-sale-form',
@@ -45,6 +45,9 @@ export class SaleFormComponent implements OnInit {
   private readonly salesService = inject(SalesService);
   private readonly productsService = inject(ProductsService);
   private readonly usersService = inject(UsersService);
+  private readonly branchesService = inject(BranchesService);
+  private readonly companiesService = inject(CompaniesService);
+  private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
@@ -56,25 +59,35 @@ export class SaleFormComponent implements OnInit {
   loading = false;
   saving = false;
 
-  saleNumber = '';
   saleDate: Date = new Date();
   customerId = '';
   customerName = '';
   branchId = '';
   branchName = '';
+  companyId = '';
+  companyName = '';
   items: CreateSaleItemRequest[] = [];
 
   customers: User[] = [];
-  branches: BranchOption[] = [
-    { id: crypto.randomUUID(), name: 'Filial Centro' },
-    { id: crypto.randomUUID(), name: 'Filial Norte' },
-    { id: crypto.randomUUID(), name: 'Filial Sul' },
-    { id: crypto.randomUUID(), name: 'Filial Leste' },
-    { id: crypto.randomUUID(), name: 'Filial Oeste' }
-  ];
+  branches: Branch[] = [];
+  companies: Company[] = [];
+  isAdminOrManager = false;
+  customerDisabled = false;
 
   ngOnInit(): void {
-    this.loadCustomers();
+    const currentUser = this.authService.currentUser();
+    this.isAdminOrManager = currentUser?.role === 'Admin' || currentUser?.role === 'Manager';
+
+    if (this.isAdminOrManager) {
+      this.loadCustomers();
+    } else if (currentUser) {
+      this.customerId = currentUser.id;
+      this.customerName = currentUser.name;
+      this.customerDisabled = true;
+    }
+
+    this.loadBranches();
+    this.loadCompanies();
 
     const id = this.route.snapshot.params['id'];
     if (id) {
@@ -97,6 +110,14 @@ export class SaleFormComponent implements OnInit {
     if (branch) {
       this.branchId = branch.id;
       this.branchName = branch.name;
+    }
+  }
+
+  onCompanyChange(companyId: string): void {
+    const company = this.companies.find(c => c.id === companyId);
+    if (company) {
+      this.companyId = company.id;
+      this.companyName = company.name;
     }
   }
 
@@ -152,10 +173,11 @@ export class SaleFormComponent implements OnInit {
 
     this.saving = true;
     const payload = {
-      saleNumber: this.saleNumber,
+      saleNumber: '',
       saleDate: this.saleDate.toISOString(),
       customerId: this.customerId,
       customerName: this.customerName,
+      companyId: this.companyId,
       branchId: this.branchId,
       branchName: this.branchName,
       items: this.items
@@ -192,11 +214,38 @@ export class SaleFormComponent implements OnInit {
   private loadCustomers(): void {
     this.usersService.getAll().subscribe({
       next: (res) => {
-        this.customers = res.data?.dataList ?? [];
+        const allUsers = res.data?.dataList ?? [];
+        this.customers = allUsers.filter(u => String(u.role) === 'Customer' || Number(u.role) === 1);
         this.cdr.detectChanges();
       },
       error: () => {
         this.customers = [];
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private loadBranches(): void {
+    this.branchesService.getAll().subscribe({
+      next: (res) => {
+        this.branches = res.data?.dataList ?? [];
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.branches = [];
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private loadCompanies(): void {
+    this.companiesService.getAll().subscribe({
+      next: (res) => {
+        this.companies = res.data?.dataList ?? [];
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.companies = [];
         this.cdr.detectChanges();
       }
     });
@@ -208,7 +257,6 @@ export class SaleFormComponent implements OnInit {
       next: (res) => {
         const sale = res.data?.data ?? res.data;
         if (sale) {
-          this.saleNumber = sale.saleNumber;
           this.saleDate = new Date(sale.saleDate);
           this.customerId = sale.customerId;
           this.customerName = sale.customerName;

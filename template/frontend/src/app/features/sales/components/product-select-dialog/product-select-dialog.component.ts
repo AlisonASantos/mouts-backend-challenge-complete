@@ -55,7 +55,8 @@ export class ProductSelectDialogComponent implements OnInit {
   private loadProducts(): void {
     this.productsService.getAll().subscribe({
       next: (res) => {
-        this.products = res.data?.dataList ?? [];
+        const allProducts = res.data?.dataList ?? [];
+        this.products = allProducts.filter(p => p.isActive);
         this.filteredProducts = [...this.products];
         this.loading = false;
         this.cdr.detectChanges();

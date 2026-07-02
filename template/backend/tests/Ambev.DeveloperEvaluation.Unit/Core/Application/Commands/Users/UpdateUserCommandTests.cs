@@ -1,4 +1,4 @@
-﻿using Xunit;
+using Xunit;
 using Ambev.DeveloperEvaluation.Application.Commands.Users;
 using Ambev.DeveloperEvaluation.Application.Results.Users;
 using Ambev.DeveloperEvaluation.Domain.Enums;
@@ -18,18 +18,19 @@ namespace Tests.Core.Application.Commands.Users
         [Fact]
         public void Should_Assign_Properties_Correctly()
         {
+            var id = Guid.NewGuid();
             var command = new UpdateUserCommand
             {
+                Id = id,
                 Username = "maria",
-                Password = "securePass",
                 Email = "maria@test.com",
                 Phone = "+5511888777666",
                 Status = UserStatus.Active,
                 Role = UserRole.Admin
             };
 
+            Assert.Equal(id, command.Id);
             Assert.Equal("maria", command.Username);
-            Assert.Equal("securePass", command.Password);
             Assert.Equal("maria@test.com", command.Email);
             Assert.Equal("+5511888777666", command.Phone);
             Assert.Equal(UserStatus.Active, command.Status);
@@ -41,8 +42,8 @@ namespace Tests.Core.Application.Commands.Users
         {
             var command = new UpdateUserCommand();
 
+            Assert.Equal(Guid.Empty, command.Id);
             Assert.Equal(string.Empty, command.Username);
-            Assert.Equal(string.Empty, command.Password);
             Assert.Equal(string.Empty, command.Email);
             Assert.Equal(string.Empty, command.Phone);
             Assert.Equal(default(UserStatus), command.Status);

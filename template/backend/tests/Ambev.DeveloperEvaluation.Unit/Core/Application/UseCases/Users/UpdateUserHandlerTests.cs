@@ -1,4 +1,4 @@
-﻿using Ambev.DeveloperEvaluation.Application.Commands.Users;
+using Ambev.DeveloperEvaluation.Application.Commands.Users;
 using Ambev.DeveloperEvaluation.Application.Results.Users;
 using Ambev.DeveloperEvaluation.Application.UseCases.Users;
 using Ambev.DeveloperEvaluation.Common.Security;
@@ -20,48 +20,66 @@ namespace Ambev.DeveloperEvaluation.Unit.Core.Application.UseCases.Users
         [Fact]
         public async Task Handle_Should_UpdateUser_WhenValid()
         {
-            // Arrange
+            var userId = Guid.NewGuid();
             var command = new UpdateUserCommand
             {
+                Id = userId,
                 Username = "UpdatedUser",
                 Email = "updated@mail.com",
-                Password = "P@ssw0rd1",
                 Phone = "+5511999999999",
                 Status = UserStatus.Active,
                 Role = UserRole.Customer
             };
 
-            var user = new User
+            var existingUser = new User
             {
-                Username = command.Username,
-                Email = command.Email,
+                Id = userId,
+                Username = "OldUser",
+                Email = "old@mail.com",
                 Password = "hashedpassword",
-                Phone = command.Phone,
-                Status = command.Status,
-                Role = command.Role
+                Phone = "+5511888888888",
+                Status = UserStatus.Active,
+                Role = UserRole.Customer,
+                CreatedAt = DateTime.UtcNow
             };
 
-            _mapperMock.Setup(m => m.Map<User>(It.IsAny<UpdateUserCommand>())).Returns(user);
+            _userRepositoryMock.Setup(r => r.GetByIdAsync(userId, It.IsAny<CancellationToken>()))
+                               .ReturnsAsync(existingUser);
 
-            _userRepositoryMock.Setup(r => r.GetByUserNameAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                               .ReturnsAsync((User?)null);
-            _userRepositoryMock.Setup(r => r.GetByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                               .ReturnsAsync((User?)null);
+            _userRepositoryMock.Setup(r => r.UpdateAsync(userId, It.IsAny<User>(), It.IsAny<CancellationToken>()))
+                               .ReturnsAsync(existingUser);
 
-            _userRepositoryMock.Setup(r => r.CreateAsync(user, It.IsAny<CancellationToken>()))
-                               .ReturnsAsync(user);
-
-            _mapperMock.Setup(m => m.Map<UpdateUserResult>(user))
-                       .Returns(new UpdateUserResult { Email = user.Email });
+            _mapperMock.Setup(m => m.Map<UpdateUserResult>(It.IsAny<User>()))
+                       .Returns(new UpdateUserResult { Id = userId, Email = command.Email, Username = command.Username });
 
             var handler = new UpdateUserHandler(_userRepositoryMock.Object, _mapperMock.Object, _passwordHasherMock.Object);
 
-            // Act
             var result = await handler.Handle(command, CancellationToken.None);
 
-            // Assert
             Assert.NotNull(result);
             Assert.Equal(command.Email, result.Email);
+            Assert.Equal(command.Username, result.Username);
+        }
+
+        [Fact]
+        public async Task Handle_Should_ThrowKeyNotFound_WhenUserNotExists()
+        {
+            var command = new UpdateUserCommand
+            {
+                Id = Guid.NewGuid(),
+                Username = "UpdatedUser",
+                Email = "updated@mail.com",
+                Phone = "+5511999999999",
+                Status = UserStatus.Active,
+                Role = UserRole.Customer
+            };
+
+            _userRepositoryMock.Setup(r => r.GetByIdAsync(command.Id, It.IsAny<CancellationToken>()))
+                               .ReturnsAsync((User?)null);
+
+            var handler = new UpdateUserHandler(_userRepositoryMock.Object, _mapperMock.Object, _passwordHasherMock.Object);
+
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None));
         }
     }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -27,6 +27,11 @@ export class DashboardComponent implements OnInit {
   productsCount = 0;
   totalRevenue = 0;
 
+  readonly isAdmin = computed(() => this.authService.currentUser()?.role === 'Admin');
+  readonly isManager = computed(() => this.authService.currentUser()?.role === 'Manager');
+  readonly isCustomer = computed(() => this.authService.currentUser()?.role === 'Customer');
+  readonly isAdminOrManager = computed(() => this.isAdmin() || this.isManager());
+
   ngOnInit(): void {
     const user = this.authService.currentUser();
     this.userName = user?.name || user?.email || '';
@@ -34,17 +39,19 @@ export class DashboardComponent implements OnInit {
   }
 
   private loadStats(): void {
-    this.salesService.getAll().subscribe({
-      next: (res) => {
-        const sales: Sale[] = res.data?.dataList ?? [];
-        this.salesCount = sales.length;
-        this.totalRevenue = sales
-          .filter(s => !s.isCancelled)
-          .reduce((sum, s) => sum + (s.totalAmount || 0), 0);
-        this.cdr.detectChanges();
-      },
-      error: () => {}
-    });
+    if (this.isAdminOrManager()) {
+      this.salesService.getAll().subscribe({
+        next: (res) => {
+          const sales: Sale[] = res.data?.dataList ?? [];
+          this.salesCount = sales.length;
+          this.totalRevenue = sales
+            .filter(s => !s.isCancelled)
+            .reduce((sum, s) => sum + (s.totalAmount || 0), 0);
+          this.cdr.detectChanges();
+        },
+        error: () => {}
+      });
+    }
 
     this.productsService.getAll().subscribe({
       next: (res) => {

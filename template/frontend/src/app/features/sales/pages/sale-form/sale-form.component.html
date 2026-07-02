@@ -10,11 +10,6 @@
       <mat-card-content>
         <form (ngSubmit)="onSubmit()" class="form-grid">
           <mat-form-field appearance="outline">
-            <mat-label>Numero da Venda</mat-label>
-            <input matInput [(ngModel)]="saleNumber" name="saleNumber" required>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
             <mat-label>Data da Venda</mat-label>
             <input matInput [matDatepicker]="picker" [(ngModel)]="saleDate" name="saleDate" required>
             <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
@@ -23,15 +18,24 @@
 
           <mat-form-field appearance="outline">
             <mat-label>Cliente</mat-label>
-            @if (customers.length > 0) {
+            @if (isAdminOrManager) {
               <mat-select [(ngModel)]="customerId" name="customerId" required (selectionChange)="onCustomerChange($event.value)">
                 @for (customer of customers; track customer.id) {
                   <mat-option [value]="customer.id">{{ customer.username }} ({{ customer.email }})</mat-option>
                 }
               </mat-select>
             } @else {
-              <input matInput [(ngModel)]="customerName" name="customerName" placeholder="Nome do cliente" required>
+              <input matInput [(ngModel)]="customerName" name="customerName" [disabled]="customerDisabled" required>
             }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Empresa</mat-label>
+            <mat-select [(ngModel)]="companyId" name="companyId" required (selectionChange)="onCompanyChange($event.value)">
+              @for (company of companies; track company.id) {
+                <mat-option [value]="company.id">{{ company.name }} ({{ company.cnpj }})</mat-option>
+              }
+            </mat-select>
           </mat-form-field>
 
           <mat-form-field appearance="outline">

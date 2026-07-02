@@ -104,11 +104,12 @@ namespace Ambev.DeveloperEvaluation.Unit.Adapters.Drivers.WebApi.Features.Produc
 
             var response = await _controller.UpdateProduct(Guid.NewGuid(), request, CancellationToken.None);
 
-            var createdResult = Assert.IsType<CreatedResult>(response);
-            var apiResponse = Assert.IsType<ApiResponseWithData<UpdateProductResponse>>(createdResult.Value);
+            var okResult = Assert.IsType<OkObjectResult>(response);
+            var apiResponseWrapper = Assert.IsType<ApiResponseWithData<ApiResponseWithData<UpdateProductResponse>>>(okResult.Value);
+            var apiResponse = apiResponseWrapper.Data;
 
             Assert.True(apiResponse.Success);
-            Assert.Equal("User updated successfully", apiResponse.Message);
+            Assert.Equal("Product updated successfully", apiResponse.Message);
             Assert.Equal(request.Title, apiResponse.Data.Title);
         }
 

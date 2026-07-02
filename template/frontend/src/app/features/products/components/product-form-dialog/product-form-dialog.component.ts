@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ProductsService } from '../../../../core/services/products.service';
 
 export interface ProductFormDialogData {
@@ -15,6 +16,7 @@ export interface ProductFormDialogData {
   title?: string;
   description?: string;
   price?: number;
+  isActive?: boolean;
 }
 
 @Component({
@@ -22,7 +24,8 @@ export interface ProductFormDialogData {
   standalone: true,
   imports: [
     CommonModule, FormsModule, MatDialogModule, MatFormFieldModule,
-    MatInputModule, MatButtonModule, MatSnackBarModule, MatProgressSpinnerModule
+    MatInputModule, MatButtonModule, MatSnackBarModule, MatProgressSpinnerModule,
+    MatSlideToggleModule
   ],
   templateUrl: './product-form-dialog.component.html',
   styleUrl: './product-form-dialog.component.scss'
@@ -36,6 +39,7 @@ export class ProductFormDialogComponent {
   title = this.data.title || '';
   description = this.data.description || '';
   price = this.data.price || 0;
+  isActive = this.data.isActive !== undefined ? this.data.isActive : true;
   saving = false;
 
   onCancel(): void {
@@ -49,10 +53,10 @@ export class ProductFormDialogComponent {
     }
 
     this.saving = true;
-    const payload = { title: this.title, description: this.description, price: this.price };
+    const payload = { title: this.title, description: this.description, price: this.price, isActive: this.isActive };
 
     const obs = this.data.isEdit
-      ? this.productsService.update(payload)
+      ? this.productsService.update(this.data.productId!, payload)
       : this.productsService.create(payload);
 
     obs.subscribe({

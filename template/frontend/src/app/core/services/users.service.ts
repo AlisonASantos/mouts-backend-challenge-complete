@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiResponse, ApiResponseList } from '../models/api-response.model';
-import { User, CreateUserRequest } from '../models/user.model';
+import { User, CreateUserRequest, UpdateUserRequest } from '../models/user.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -20,5 +20,9 @@ export class UsersService {
 
   create(request: CreateUserRequest): Observable<ApiResponse<User>> {
     return this.http.post<ApiResponse<User>>(this.apiUrl, request);
+  }
+
+  update(id: string, request: UpdateUserRequest): Observable<ApiResponse<User>> {
+    return this.http.put<ApiResponse<User>>(`${this.apiUrl}/${id}`, request);
   }
 }

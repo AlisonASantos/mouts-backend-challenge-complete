@@ -51,7 +51,7 @@ public class SalesBusinessFlowTests : FunctionalTestBase
         var getResult = await Mediator.Send(getSaleCommand);
 
         getResult.Should().NotBeNull();
-        getResult.SaleNumber.Should().Be("FLOW-001");
+        getResult.SaleNumber.Should().StartWith("VENDA-");
         getResult.Items.Should().HaveCount(2);
 
         var cancelItemCommand = new CancelSaleItemCommand

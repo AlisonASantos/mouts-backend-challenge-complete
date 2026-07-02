@@ -26,7 +26,7 @@ public class ProductsController : BaseController
         _mapper = mapper;
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Manager")]
     [HttpPost]
     [ProducesResponseType(typeof(ApiResponseWithData<CreateProductResponse>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
@@ -49,9 +49,9 @@ public class ProductsController : BaseController
         });
     }
 
-    [Authorize(Roles = "Admin")]
-    [HttpPut]
-    [ProducesResponseType(typeof(ApiResponseWithData<UpdateProductResponse>), StatusCodes.Status201Created)]
+    [Authorize(Roles = "Admin,Manager")]
+    [HttpPut("{id}")]
+    [ProducesResponseType(typeof(ApiResponseWithData<UpdateProductResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdateProduct([FromRoute]Guid id, [FromBody]UpdateProductRequest request, CancellationToken cancellationToken)
     {
@@ -63,12 +63,13 @@ public class ProductsController : BaseController
             return BadRequest(validationResult.Errors);
 
         var command = _mapper.Map<UpdateProductCommand>(request);
+        command.Id = id;
         var response = await _mediator.Send(command, cancellationToken);
 
-        return Created(string.Empty, new ApiResponseWithData<UpdateProductResponse>
+        return Ok(new ApiResponseWithData<UpdateProductResponse>
         {
             Success = true,
-            Message = "User updated successfully",
+            Message = "Product updated successfully",
             Data = _mapper.Map<UpdateProductResponse>(response)
         });
     }

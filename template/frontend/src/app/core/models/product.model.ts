@@ -6,6 +6,7 @@ export interface Product {
   category: string;
   image: string;
   rating: ProductRating;
+  isActive: boolean;
 }
 
 export interface ProductRating {

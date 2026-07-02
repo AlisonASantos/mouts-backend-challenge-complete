@@ -25,39 +25,20 @@ public class UpdateUserHandler : IRequestHandler<UpdateUserCommand, UpdateUserRe
 
     public async Task<UpdateUserResult> Handle(UpdateUserCommand command, CancellationToken cancellationToken)
     {
-        await ValidLogin(command, cancellationToken);
+        var existingUser = await _userRepository.GetByIdAsync(command.Id, cancellationToken);
+        if (existingUser == null)
+            throw new KeyNotFoundException($"User with ID {command.Id} not found.");
 
-        var user = _mapper.Map<User>(command);
-        user.Password = _passwordHasher.HashPassword(command.Password);
+        existingUser.Username = command.Username;
+        existingUser.Email = command.Email;
+        existingUser.Phone = command.Phone;
+        existingUser.Status = command.Status;
+        existingUser.Role = command.Role;
+        existingUser.UpdatedAt = DateTime.UtcNow;
 
-        var createdUser = await _userRepository.CreateAsync(user, cancellationToken);
-        var result = _mapper.Map<UpdateUserResult>(createdUser);
+        var updatedUser = await _userRepository.UpdateAsync(command.Id, existingUser, cancellationToken);
+        var result = _mapper.Map<UpdateUserResult>(updatedUser);
 
         return result;
-    }
-
-    private async Task ValidLogin(UpdateUserCommand command, CancellationToken cancellationToken)
-    {
-        var validator = new UpdateUserCommandValidator();
-        var validationResult = await validator.ValidateAsync(command, cancellationToken);
-
-        if (!validationResult.IsValid)
-        {
-            throw new ValidationException(validationResult.Errors);
-        }
-        else if (validationResult.Errors.Any())
-        {
-            throw new ArgumentException($"{validationResult.Errors}");
-        }
-        var existingUserByUsername = await _userRepository.GetByUserNameAsync(command.Username, cancellationToken);
-        if (existingUserByUsername != null)
-        {
-            throw new ArgumentException($"Já existe um usuário com o username '{command.Username}'.");
-        }
-        var existingUserByEmail = await _userRepository.GetByEmailAsync(command.Email, cancellationToken);
-        if (existingUserByEmail != null)
-        {
-            throw new ArgumentException($"Já existe um usuário com o email '{command.Email}'.");
-        }
     }
 }

@@ -23,3 +23,14 @@
   gap: 12px;
   padding-top: 16px;
 }
+
+.product-selector {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .product-field {
+    flex: 1;
+  }
+}

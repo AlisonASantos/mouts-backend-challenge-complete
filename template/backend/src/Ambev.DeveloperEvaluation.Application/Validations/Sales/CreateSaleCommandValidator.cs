@@ -7,7 +7,6 @@ public class CreateSaleCommandValidator : AbstractValidator<CreateSaleCommand>
 {
     public CreateSaleCommandValidator()
     {
-        RuleFor(s => s.SaleNumber).NotEmpty();
         RuleFor(s => s.CustomerId).NotEmpty();
         RuleFor(s => s.CustomerName).NotEmpty();
         RuleFor(s => s.BranchId).NotEmpty();

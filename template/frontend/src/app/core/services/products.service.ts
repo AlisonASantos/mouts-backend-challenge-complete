@@ -9,12 +9,14 @@ export interface CreateProductRequest {
   title: string;
   description: string;
   price: number;
+  isActive?: boolean;
 }
 
 export interface UpdateProductRequest {
   title: string;
   description: string;
   price: number;
+  isActive?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -34,7 +36,7 @@ export class ProductsService {
     return this.http.post<ApiResponse<Product>>(this.apiUrl, request);
   }
 
-  update(request: UpdateProductRequest): Observable<ApiResponse<Product>> {
-    return this.http.put<ApiResponse<Product>>(this.apiUrl, request);
+  update(id: string, request: UpdateProductRequest): Observable<ApiResponse<Product>> {
+    return this.http.put<ApiResponse<Product>>(`${this.apiUrl}/${id}`, request);
   }
 }

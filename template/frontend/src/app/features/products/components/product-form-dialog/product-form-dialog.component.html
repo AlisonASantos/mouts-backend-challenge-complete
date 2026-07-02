@@ -17,6 +17,10 @@
       <input matInput type="number" [(ngModel)]="price" name="price" required min="0.01" step="0.01">
       <span matPrefix>R$&nbsp;</span>
     </mat-form-field>
+
+    <mat-slide-toggle [(ngModel)]="isActive" name="isActive" color="primary">
+      Produto Ativo
+    </mat-slide-toggle>
   </form>
 </mat-dialog-content>
 

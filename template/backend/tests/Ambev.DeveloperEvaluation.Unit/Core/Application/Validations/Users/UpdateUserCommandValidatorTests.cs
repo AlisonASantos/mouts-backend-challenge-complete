@@ -1,4 +1,4 @@
-﻿using Xunit;
+using Xunit;
 using Ambev.DeveloperEvaluation.Application.Commands.Users;
 using Ambev.DeveloperEvaluation.Application.Users.CreateUser;
 using Ambev.DeveloperEvaluation.Domain.Enums;
@@ -20,8 +20,8 @@ namespace Tests.Core.Application.Validations.Users
         {
             var command = new UpdateUserCommand
             {
+                Id = Guid.NewGuid(),
                 Username = "john",
-                Password = "Strong@123",
                 Email = "john@test.com",
                 Phone = "+5511999999999",
                 Status = UserStatus.Active,
@@ -30,6 +30,14 @@ namespace Tests.Core.Application.Validations.Users
 
             var result = _validator.TestValidate(command);
             result.ShouldNotHaveAnyValidationErrors();
+        }
+
+        [Fact]
+        public void Should_Fail_When_Id_Is_Empty()
+        {
+            var command = new UpdateUserCommand { Id = Guid.Empty };
+            var result = _validator.TestValidate(command);
+            result.ShouldHaveValidationErrorFor(c => c.Id);
         }
 
         [Fact]

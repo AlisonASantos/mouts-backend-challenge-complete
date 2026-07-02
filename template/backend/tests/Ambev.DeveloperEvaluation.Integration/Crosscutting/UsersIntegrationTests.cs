@@ -35,7 +35,7 @@ public class SalesCrosscuttingIntegrationTests : IntegrationTestBase
         var result = await Mediator.Send(command);
 
         result.Should().NotBeNull();
-        result.SaleNumber.Should().Be("SALE-001");
+        result.SaleNumber.Should().StartWith("VENDA-");
         result.Items.Should().HaveCount(1);
         result.Items[0].Discount.Should().Be(50m); // 5 items * 100 * 10%
         result.TotalAmount.Should().Be(450m); // 500 - 50

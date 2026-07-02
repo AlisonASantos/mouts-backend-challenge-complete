@@ -1,4 +1,4 @@
-﻿using Ambev.DeveloperEvaluation.Application.Commands.Carts;
+using Ambev.DeveloperEvaluation.Application.Commands.Carts;
 using Ambev.DeveloperEvaluation.Application.Results.Carts;
 using Ambev.DeveloperEvaluation.Application.Validations.Carts;
 using Ambev.DeveloperEvaluation.Common.Security;
@@ -48,34 +48,23 @@ public class CreateCartHandler : IRequestHandler<CreateCartCommand, CreateCartRe
             Cart cart = await ValidatorCart(command, cancellationToken);
 
             var redisKey = $"Cart:{cart.Id}";
-            if (cart.Status == CartStatus.Created)
-            {
-                await _redisDatabase.StringSetAsync(redisKey, JsonConvert.SerializeObject(cart), TimeSpan.FromMinutes(120));
+            await _redisDatabase.StringSetAsync(redisKey, JsonConvert.SerializeObject(cart), TimeSpan.FromMinutes(120));
 
-                Cart? redisCart = await RedisCard(redisKey);
+            cart.Product = null!;
+            cart.Branch = null;
+            cart.User = null;
 
-                return _mapper.Map<CreateCartResult>(redisCart);
-            }
-            else if (cart.Status == CartStatus.Confirm)
-            {
-                Cart? redisCart = await RedisCard(redisKey);
+            var result = await _cartRepository.CreateAsync(cart, cancellationToken);
 
-                redisCart.Branch = new Branch();
-                redisCart.Product = new Product();
-                redisCart.User = new User();
-
-                var result = await _cartRepository.CreateAsync(redisCart, cancellationToken);
-
-                return _mapper.Map<CreateCartResult>(result);
-            }
-            else
-            {
-                Cart? redisCart = await RedisCard(redisKey);
-                cart.Status = CartStatus.Cancelled;
-
-                var result = await _cartRepository.CreateAsync(redisCart, cancellationToken);
-                return _mapper.Map<CreateCartResult>(redisCart);
-            }
+            return _mapper.Map<CreateCartResult>(result);
+        }
+        catch (ValidationException)
+        {
+            throw;
+        }
+        catch (InvalidOperationException)
+        {
+            throw;
         }
         catch (Exception ex)
         {
@@ -86,8 +75,7 @@ public class CreateCartHandler : IRequestHandler<CreateCartCommand, CreateCartRe
     private async Task<Cart> ValidatorCart(CreateCartCommand command, CancellationToken cancellationToken)
     {
         var cart = _mapper.Map<Cart>(command);
-
-        //var teste = await _companyRepository.GetByIdAsync(command.CompanyId, cancellationToken);
+        cart.Status = CartStatus.Created;
 
         cart.Product = await _productRepository.GetByIdAsync(command.ProductId, cancellationToken);
         cart.Branch = await _branchRepository.GetByIdAsync(command.BranchId, cancellationToken);
@@ -110,17 +98,6 @@ public class CreateCartHandler : IRequestHandler<CreateCartCommand, CreateCartRe
        
         cart.TotalAmount = CalcularTotal(cart);
         return cart;
-    }
-
-    private async Task<Cart?> RedisCard(string redisKey)
-    {
-        var redisCartData = await _redisDatabase.StringGetAsync(redisKey);
-        if (!redisCartData.HasValue)
-        {
-            throw new InvalidOperationException("Carrinho não encontrado no Redis.");
-        }
-
-        return JsonConvert.DeserializeObject<Cart>(redisCartData);
     }
 
     public decimal CalcularTotal(Cart cart)

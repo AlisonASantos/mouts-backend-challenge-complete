@@ -26,5 +26,12 @@ namespace Ambev.DeveloperEvaluation.ORM.Repositories
                 .Include(s => s.Items)
                 .ToListAsync(cancellationToken);
         }
+
+        public async Task<int> GetNextSaleNumberAsync(CancellationToken cancellationToken = default)
+        {
+            var maxNumber = await _context.Sales
+                .MaxAsync(s => (int?)s.SaleSequence, cancellationToken) ?? 0;
+            return maxNumber + 1;
+        }
     }
 }

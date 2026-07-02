@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>Novo Usuario</h2>
+<h2 mat-dialog-title>{{ isEdit ? 'Editar Usuario' : 'Novo Usuario' }}</h2>
 
 <mat-dialog-content>
   <form class="user-form">
@@ -12,10 +12,12 @@
       <input matInput type="email" [(ngModel)]="email" name="email" required>
     </mat-form-field>
 
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Senha</mat-label>
-      <input matInput type="password" [(ngModel)]="password" name="password" required>
-    </mat-form-field>
+    @if (!isEdit) {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Senha</mat-label>
+        <input matInput type="password" [(ngModel)]="password" name="password" required>
+      </mat-form-field>
+    }
 
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>Telefone</mat-label>

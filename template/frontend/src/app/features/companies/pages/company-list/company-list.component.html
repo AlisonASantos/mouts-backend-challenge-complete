@@ -1,0 +1,52 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Empresas</h1>
+    <button mat-raised-button color="primary" (click)="openCreateDialog()">
+      <mat-icon>add</mat-icon> Nova Empresa
+    </button>
+  </div>
+
+  @if (loading) {
+    <app-loading-spinner />
+  } @else {
+    <mat-card>
+      <mat-card-content>
+        @if (companies.length === 0) {
+          <p class="empty-message">Nenhuma empresa cadastrada</p>
+        } @else {
+          <table mat-table [dataSource]="companies" class="full-width">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Nome</th>
+              <td mat-cell *matCellDef="let c">{{ c.name }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="cnpj">
+              <th mat-header-cell *matHeaderCellDef>CNPJ</th>
+              <td mat-cell *matCellDef="let c">{{ c.cnpj }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="socialReason">
+              <th mat-header-cell *matHeaderCellDef>Razao Social</th>
+              <td mat-cell *matCellDef="let c">{{ c.socialReason }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Acoes</th>
+              <td mat-cell *matCellDef="let c">
+                <button mat-icon-button color="primary" (click)="openEditDialog(c)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="deleteCompany(c)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

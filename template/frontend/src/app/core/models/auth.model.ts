@@ -5,6 +5,7 @@ export interface LoginRequest {
 
 export interface AuthUser {
   token: string;
+  id: string;
   email: string;
   name: string;
   role: string;

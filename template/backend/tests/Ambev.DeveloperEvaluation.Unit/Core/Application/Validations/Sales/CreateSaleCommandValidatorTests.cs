@@ -37,13 +37,13 @@ namespace Ambev.DeveloperEvaluation.Unit.Core.Application.Validations.Sales
         }
 
         [Fact]
-        public async Task Should_Fail_When_SaleNumberEmpty()
+        public async Task Should_Fail_When_CustomerNameEmpty()
         {
             var command = new CreateSaleCommand
             {
                 SaleNumber = "",
                 CustomerId = Guid.NewGuid(),
-                CustomerName = "Customer",
+                CustomerName = "",
                 BranchId = Guid.NewGuid(),
                 BranchName = "Branch",
                 Items = new List<CreateSaleItemCommand>

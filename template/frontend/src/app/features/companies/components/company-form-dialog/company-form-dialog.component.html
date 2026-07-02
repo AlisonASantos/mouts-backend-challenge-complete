@@ -1,0 +1,29 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar Empresa' : 'Nova Empresa' }}</h2>
+<mat-dialog-content>
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Nome</mat-label>
+    <input matInput [(ngModel)]="name" required>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>CNPJ</mat-label>
+    <input matInput [(ngModel)]="cnpj" required maxlength="14">
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Razao Social</mat-label>
+    <input matInput [(ngModel)]="socialReason" required>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancelar</button>
+  <button mat-raised-button color="primary" (click)="onSave()"
+          [disabled]="saving || !name || !cnpj || !socialReason">
+    @if (saving) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      {{ isEdit ? 'Atualizar' : 'Criar' }}
+    }
+  </button>
+</mat-dialog-actions>

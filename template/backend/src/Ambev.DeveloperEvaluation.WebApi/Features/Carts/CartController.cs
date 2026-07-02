@@ -25,7 +25,7 @@ public class CartsController : BaseController
         _mapper = mapper;
     }
 
-    [Authorize(Roles = "Customer")]
+    [Authorize]
     [HttpPost]
     [ProducesResponseType(typeof(ApiResponseWithData<CreateCartResponse>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]

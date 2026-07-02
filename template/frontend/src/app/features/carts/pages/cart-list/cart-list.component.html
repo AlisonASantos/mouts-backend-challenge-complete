@@ -1,9 +1,11 @@
 <div class="cart-list">
   <div class="page-header">
-    <h1>Carrinhos</h1>
-    <button mat-raised-button color="primary" routerLink="/carts/new">
-      <mat-icon>add_shopping_cart</mat-icon> Novo Carrinho
-    </button>
+    <h1>Pedidos</h1>
+    @if (isCustomer()) {
+      <button mat-raised-button color="primary" routerLink="/carts/new">
+        <mat-icon>add_shopping_cart</mat-icon> Novo Pedido
+      </button>
+    }
   </div>
 
   @if (loading) {
@@ -13,12 +15,7 @@
       <table mat-table [dataSource]="carts" class="full-width">
         <ng-container matColumnDef="cartDate">
           <th mat-header-cell *matHeaderCellDef>Data</th>
-          <td mat-cell *matCellDef="let c">{{ c.cartDate | date:'dd/MM/yyyy' }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="product">
-          <th mat-header-cell *matHeaderCellDef>Produto</th>
-          <td mat-cell *matCellDef="let c">{{ c.product?.title || c.productId }}</td>
+          <td mat-cell *matCellDef="let c">{{ c.cartDate | date:'dd/MM/yyyy HH:mm' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="quantityOfProducts">
@@ -31,6 +28,11 @@
           <td mat-cell *matCellDef="let c">{{ (c.discount || 0) * 100 | number:'1.0-0' }}%</td>
         </ng-container>
 
+        <ng-container matColumnDef="originalTotalValue">
+          <th mat-header-cell *matHeaderCellDef>Valor Original</th>
+          <td mat-cell *matCellDef="let c">R$ {{ c.originalTotalValue | number:'1.2-2' }}</td>
+        </ng-container>
+
         <ng-container matColumnDef="totalAmount">
           <th mat-header-cell *matHeaderCellDef>Total</th>
           <td mat-cell *matCellDef="let c">R$ {{ c.totalAmount | number:'1.2-2' }}</td>
@@ -39,7 +41,7 @@
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef>Status</th>
           <td mat-cell *matCellDef="let c">
-            <mat-chip [color]="c.status === 3 ? 'warn' : 'primary'" highlighted>
+            <mat-chip [color]="c.status === 3 ? 'warn' : c.status === 2 ? 'primary' : 'accent'" highlighted>
               {{ c.status | cartStatus }}
             </mat-chip>
           </td>
@@ -48,12 +50,20 @@
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>Acoes</th>
           <td mat-cell *matCellDef="let c">
-            <button mat-icon-button [routerLink]="['/carts', c.id, 'edit']">
-              <mat-icon>edit</mat-icon>
-            </button>
-            <button mat-icon-button color="warn" (click)="confirmDelete(c)">
-              <mat-icon>delete</mat-icon>
-            </button>
+            @if (isCustomer() && c.status === 1) {
+              <button mat-icon-button color="primary" (click)="confirmCart(c)" matTooltip="Confirmar pedido">
+                <mat-icon>check_circle</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="cancelCart(c)" matTooltip="Cancelar pedido">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            }
+            @if (c.status === 2) {
+              <mat-icon class="status-icon" color="primary" matTooltip="Confirmado">verified</mat-icon>
+            }
+            @if (c.status === 3) {
+              <mat-icon class="status-icon" color="warn" matTooltip="Cancelado">block</mat-icon>
+            }
           </td>
         </ng-container>
 
@@ -64,7 +74,7 @@
       @if (carts.length === 0) {
         <div class="empty-state">
           <mat-icon>shopping_cart</mat-icon>
-          <p>Nenhum carrinho encontrado</p>
+          <p>Nenhum pedido encontrado</p>
         </div>
       }
     </mat-card>
